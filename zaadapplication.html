@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZAAD Mobile Simulator</title>
+<style>
+:root{--green:#008b43;--dark:#006b35;--pale:#eaf8ef;--ink:#102018}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#e9f6ff,#f7fff8);color:var(--ink);display:flex;flex-direction:column}
+header{background:linear-gradient(100deg,#007c3b,#00a34e);color:white;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 3px 12px #003b2228}
+.brand{font-size:clamp(23px,4vw,36px);font-weight:900;letter-spacing:1px}.brand small{display:block;font-size:12px;letter-spacing:2px;text-align:right;margin-top:-5px}
+header .heading{text-align:center;font-weight:700;font-size:clamp(16px,2.5vw,25px)}
+header .tag{font-size:13px;font-weight:600}
+main{width:100%;flex:1;display:flex;justify-content:center;align-items:center;padding:22px 12px}
+.phone{width:min(390px,94vw);background:#090d12;border:7px solid #18222b;border-radius:43px;padding:10px 9px 15px;box-shadow:0 18px 40px #092b2440, inset 0 0 0 2px #56616a;position:relative}
+.phone:before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:74px;height:12px;background:#020509;border-radius:10px;z-index:2}
+.status{height:27px;color:#fff;font-size:12px;padding:1px 8px 0;display:flex;justify-content:space-between}
+.screen{background:#f4f9ff;border-radius:23px;overflow:hidden;min-height:560px;display:flex;flex-direction:column}
+.appbar{background:linear-gradient(90deg,#00823c,#00a34d);color:white;text-align:center;font-size:25px;font-weight:800;padding:13px 8px 10px;letter-spacing:1px}
+.appbar small{display:block;font-size:11px;letter-spacing:1px}
+.content{padding:19px 16px 15px;flex:1;display:flex;flex-direction:column}
+h2{font-size:20px;text-align:center;margin:5px 0 17px;color:#0b5630}
+.prompt{text-align:center;font-size:17px;line-height:1.4;font-weight:700;margin:9px 0 20px}
+input,select{width:100%;padding:14px 12px;border:2px solid #b7d1ec;border-radius:10px;background:white;font-size:19px;text-align:center;outline:none;color:#101b2b}
+input:focus,select:focus{border-color:#008b43;box-shadow:0 0 0 3px #008b4318}
+.actions{display:flex;gap:10px;margin-top:15px}
+button{border:0;border-radius:10px;padding:13px 10px;font-size:16px;font-weight:700;cursor:pointer;flex:1}
+.cancel{background:#dce9f8;color:#14253a}.send{background:linear-gradient(90deg,#00823c,#00a34d);color:white}
+.menu{font-size:16px;line-height:1.58;font-weight:600;margin:0 0 12px;padding-left:27px}
+.menu li{padding-left:2px}
+.menu-input{margin-top:auto}
+.note{font-size:12px;color:#536476;text-align:center;margin-top:12px}
+.error{color:#b42318;text-align:center;font-size:13px;font-weight:700;min-height:18px;margin-top:9px}
+.success{background:#e9f9ef;border:1px solid #9bd9b3;border-radius:15px;padding:22px 12px;text-align:center;margin:auto 0}
+.tick{width:58px;height:58px;border-radius:50%;background:#08a34d;color:#fff;font-size:38px;line-height:58px;margin:0 auto 12px}
+.success h2{font-size:25px;color:#08763a;margin:8px}
+.success p{font-size:16px;line-height:1.45}
+.home{font-size:13px;color:#456}
+.nav{height:28px;display:flex;align-items:center;justify-content:center}.nav span{width:42px;height:4px;border-radius:8px;background:#68727b}
+footer{text-align:center;padding:12px;color:#17623a;font-weight:700;font-size:13px}
+@media(max-height:760px){.screen{min-height:500px}.content{padding:14px}.menu{font-size:15px;line-height:1.48}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">ZAAD<small>Telesom</small></div>
+ <div class="heading">ZAAD Mobile Money Simulator</div>
+ <div class="tag">Send • Pay • More</div>
+</header>
+<main>
+ <section class="phone" aria-label="ZAAD mobile phone simulator">
+  <div class="status"><span>6:38 ▣</span><span>● 4G ▰ 85%</span></div>
+  <div class="screen">
+   <div class="appbar">ZAAD<small>TELESOM</small></div>
+   <div class="content" id="view"></div>
+  </div>
+  <div class="nav"><span></span></div>
+ </section>
+</main>
+<footer>ZAAD – Fast, Secure and Reliable · Demo only, not connected to real ZAAD</footer>
+<script>
+const view=document.getElementById('view');
+const DEMO_PIN='1234';
+let state={screen:'pin',history:[],service:'',number:'',amount:'',currency:'SLSh',shortcut:false};
+function frame(html){view.innerHTML=html}
+function buttons(cancel='Cancel',send='Send'){return `<div class="actions"><button class="cancel" onclick="back()">${cancel}</button><button class="send" onclick="next()">${send}</button></div><div class="error" id="err"></div>`}
+function pinScreen(message='Fadlan Geli PIN-kaaga (Enter Your PIN)'){
+ state.screen='pin';
+ frame(`<div class="prompt">${message}</div><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN" autocomplete="off">${buttons('Cancel','Send')}`);
+ document.getElementById('pin').focus();
+}
+const menuItems=['Eeg Hadhaagaaga','Lacag Dirid','Lacag Labixid','Ku iibso','Itus Dhaqdhaqaaq','E-Voucher (Recharge)','Maareynta','Darasalam Bank','TAAJ','Ka Bax'];
+function menuScreen(){
+ state.screen='menu';
+ frame(`<h2>ZAAD SERVICES</h2><ol class="menu"><li>${menuItems[0]}</li><li>${menuItems[1]}</li><li>${menuItems[2]}</li><li>${menuItems[3]}</li><li>${menuItems[4]}</li><li>${menuItems[5]}</li><li>${menuItems[6]}</li><li>${menuItems[7]}</li><li>${menuItems[8]}</li><li value="00">${menuItems[9]}</li></ol><div class="prompt">Dooro adeeg (Reply)</div><input id="choice" inputmode="numeric" placeholder="Enter option">${buttons('Cancel','Send')}<div class="note">Waxaad sidoo kale geli kartaa *220*number*amount# ama *880*number*amount#</div>`);
+ document.getElementById('choice').focus();
+}
+function error(msg){let e=document.getElementById('err');if(e)e.textContent=msg}
+function next(){
+ if(state.screen==='pin'){
+  let p=document.getElementById('pin').value;
+  if(p!==DEMO_PIN){error('PIN khaldan. Isku day PIN-ka demo-ga.');return}
+  menuScreen();return;
+ }
+ if(state.screen==='menu'){
+  let v=document.getElementById('choice').value.trim();
+  let m=v.match(/^\*(220|880)\*(\d{6,12})\*(\d+(?:\.\d{1,2})?)#$/);
+  if(m){state.service='send';state.number=m[2];state.amount=m[3];state.currency=m[1]==='220'?'SLSh':'USD';state.shortcut=true;confirmScreen();return}
+  const map={'1':'balance','2':'send','3':'withdraw','4':'merchant','5':'history','6':'voucher','7':'manage','8':'bank','9':'taaj','00':'exit'};
+  if(!map[v]){error('Dooro option sax ah.');return}
+  const s=map[v];
+  if(s==='balance'){successScreen('Hadhaagaaga (Demo)','USD 125.00<br>SLSh 850,000');return}
+  if(s==='history'){successScreen('Itus Dhaqdhaqaaq','Wax macaamil demo ah lama hayo.');return}
+  if(s==='exit'){pinScreen('Waad ka baxday ZAAD demo. Geli PIN si aad mar kale u gasho.');return}
+  state.service=s;state.shortcut=false;
+  if(['send','withdraw','merchant','voucher'].includes(s)){numberScreen();return}
+  if(s==='manage'){manageScreen();return}
+  if(s==='bank'||s==='taaj'){genericScreen(s==='bank'?'Darasalam Bank':'TAAJ');return}
+ }
+ if(state.screen==='number'){
+  let n=document.getElementById('number').value.trim();
+  if(!/^63\d{7}$/.test(n)){error('Geli number sax ah oo ku bilaabma 63.');return}
+  state.number=n;amountScreen();return;
+ }
+ if(state.screen==='amount'){
+  let a=document.getElementById('amount').value.trim();
+  if(!/^\d+(\.\d{1,2})?$/.test(a)||Number(a)<=0){error('Geli lacag sax ah.');return}
+  state.amount=a;state.currency=document.getElementById('currency').value;confirmScreen();return;
+ }
+ if(state.screen==='confirm'){
+  let v=document.getElementById('yes').value.trim();
+  if(v!=='1'){error('Geli 1 si aad u xaqiijiso ama Cancel si aad u noqoto.');return}
+  pinScreen('Xaqiiji macaamilka – Geli PIN-kaaga');
+  state.screen='finalpin';return;
+ }
+ if(state.screen==='finalpin'){
+  let p=document.getElementById('pin').value;
+  if(p!==DEMO_PIN){error('PIN khaldan.');return}
+  let label=state.service==='withdraw'?'Withdrawal':state.service==='merchant'?'Merchant payment':state.service==='voucher'?'E-Voucher':'Money sent';
+  successScreen('Success!',`${label}<br>${Number(state.amount).toLocaleString()} ${state.currency}<br>Number: ${state.number}`);
+  return;
+ }
+ if(state.screen==='manage'){let v=document.getElementById('choice').value.trim();if(v==='1')successScreen('Change PIN','Demo PIN-ka waa 1234.');else if(v==='2')menuScreen();else error('Dooro 1 ama 2.');return}
+ if(state.screen==='generic'){successScreen(state.title,'Adeeggan waa qayb demo ah.');}
+}
+function numberScreen(){
+ state.screen='number';
+ let title=state.service==='withdraw'?'Lacag Labixid':state.service==='merchant'?'Ku iibso':state.service==='voucher'?'E-Voucher':'Lacag Dirid';
+ frame(`<h2>${title}</h2><div class="prompt">Enter number (63XXXXXXX):</div><input id="number" inputmode="numeric" maxlength="9" placeholder="63XXXXXXX" value="${state.number}">${buttons()}<div class="note">Geli lambarka qaataha ama adeegga.</div>`);
+}
+function amountScreen(){
+ state.screen='amount';
+ frame(`<h2>${state.service==='send'?'Lacag Dirid':'ZAAD SERVICES'}</h2><div class="prompt">Enter Amount:</div><input id="amount" inputmode="decimal" placeholder="Amount" value="${state.amount}"><div style="height:12px"></div><select id="currency"><option value="SLSh">Shilling (SLSh)</option><option value="USD">Dollar (USD)</option></select>${buttons()}<div class="note">Dooro lacagta aad dirayso.</div>`);
+ document.getElementById('currency').value=state.currency;
+}
+function confirmScreen(){
+ state.screen='confirm';
+ let verb=state.service==='withdraw'?'Withdraw':state.service==='merchant'?'Pay':state.service==='voucher'?'Buy voucher':'Send';
+ frame(`<h2>Confirm</h2><div class="prompt">${verb} ${Number(state.amount).toLocaleString()} ${state.currency} ${state.service==='withdraw'?'from':'to'} ${state.number}?</div><div class="prompt">1. Yes<br>2. No</div><input id="yes" inputmode="numeric" placeholder="Enter 1 to confirm">${buttons('Cancel','Send')}`);
+}
+function manageScreen(){state.screen='manage';frame(`<h2>Maareynta</h2><ol class="menu"><li>Change PIN (demo)</li><li>Back to ZAAD SERVICES</li></ol><input id="choice" inputmode="numeric" placeholder="Dooro 1 ama 2">${buttons()}`)}
+function genericScreen(title){state.screen='generic';state.title=title;frame(`<h2>${title}</h2><div class="prompt">Adeegga ${title} (Demo)</div><p style="text-align:center">Riix Send si aad u aragto fariinta demo-ga.</p>${buttons()}`)}
+function successScreen(title,body){state.screen='success';frame(`<div class="success"><div class="tick">✓</div><h2>${title}</h2><p>${body}</p><button class="send" onclick="menuScreen()">OK</button></div>`)}
+function back(){if(state.screen==='pin'||state.screen==='finalpin'){menuScreen();return}menuScreen()}
+pinScreen();
+</script>
+</body>
+</html>
